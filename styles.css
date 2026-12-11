@@ -26,3 +26,4 @@
 .brand-logo-credit{margin-top:15px!important;font-size:9px!important;color:#b8c7d8}
 .brand-logo-credit a{text-decoration:underline;text-underline-offset:2px}
 @media(max-width:650px){.portfolio-category-logos,.supply-brand-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portfolio-category-logos img,.supply-brand-list img{height:58px}}
+.portfolio-supply-brands .portfolio-note{margin-top:18px}
