@@ -38,11 +38,25 @@
   catalog.fr.categories[2][4] = "Fourniture selon la spécification technique du besoin";
   catalog.it.categories[2][4] = "Fornitura secondo la specifica tecnica della richiesta";
   const escape = (text) => String(text).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+  const brandLogos = {"AMERIFLO":"ameriflo","Taco":"taco","QuantumFlo":"quantumflo","PetrolValves":"petrolvalves","API International":"api-international","Bray":"bray","Danfoss":"danfoss","CAT / Caterpillar":"caterpillar","Cummins":"cummins","Yanmar":"yanmar","Komatsu":"komatsu","Perkins":"perkins","John Deere":"john-deere","Bobcat":"bobcat","Atlas Copco":"atlas-copco","CTP":"ctp","ITR":"itr","AAF":"aaf-international","Miller":"miller","AMALIE":"amalie","TCF / Twin City Fan":"tcf-twin-city-fan","Greenheck":"greenheck","Monoxivent":"monoxivent","BAC":"bac","Clima-Flex":"clima-flex","J&E Hall":"jande-hall","Zanotti":"zanotti","Tewis":"tewis","Condair":"condair","Nortec":"condair","Price":"price","Belimo":"belimo","Pentair":"pentair-aurora","Aurora":"pentair-aurora","Xylem":"xylem"};
+  const logoList = (names) => {
+    const seen = new Set();
+    return names.filter((name) => {
+      const logo = brandLogos[name];
+      if (!logo || seen.has(logo)) return false;
+      seen.add(logo);
+      return true;
+    }).map((name) => `<li title="${escape(name)}"><img src="assets/marcas/portfolio/${brandLogos[name]}.webp" alt="${escape(name)}" width="600" height="240" loading="lazy" decoding="async" /></li>`).join("");
+  };
+  const categoryLogos = (names) => {
+    const logos = logoList(names.split(" · "));
+    return logos ? `<ul class="portfolio-category-logos">${logos}</ul>` : `<p class="portfolio-brand-specification">${escape(names)}</p>`;
+  };
   const render = (language = document.documentElement.lang || "es") => {
     const current = catalog[language] || catalog.es;
     const target = document.querySelector("#portfolio-content");
     if (!target) return;
-    target.innerHTML = `<div class="portfolio-heading"><div><div class="section-kicker"><span>03</span> / ${escape(current.kicker)}</div><h2 id="portfolio-title">${current.title}</h2></div><div><p class="portfolio-intro">${escape(current.intro)}</p><div class="portfolio-downloads"><a class="portfolio-download" href="/assets/docs/energon-brochure.pdf?v=logos4" download>${escape(current.brochure)}</a><a class="portfolio-download" href="/assets/docs/energon-presentacion.pdf?v=logos4" download>${escape(current.presentation)}</a></div></div></div><div class="portfolio-list">${current.categories.map(([number, name, description, products, categoryBrands]) => `<article class="portfolio-category"><span class="portfolio-number">${number}</span><div><h3>${escape(name)}</h3><p>${escape(description)}</p><ul class="portfolio-products">${products.map((product) => `<li>${escape(product)}</li>`).join("")}</ul><p class="portfolio-brands"><strong>${language === "es" ? "Marcas de suministro:" : language === "fr" ? "Marques de fourniture :" : language === "it" ? "Marchi di fornitura:" : "Supply brands:"}</strong> ${escape(categoryBrands)}</p></div></article>`).join("")}</div><aside class="portfolio-supply-brands"><h3>${escape(current.brandsTitle)}</h3><p>${escape(current.brandsCopy)}</p><ul class="supply-brand-list">${brands.map((brand) => `<li>${escape(brand)}</li>`).join("")}</ul><p class="portfolio-note">${escape(current.note)}</p></aside>`;
+    target.innerHTML = `<div class="portfolio-heading"><div><div class="section-kicker"><span>03</span> / ${escape(current.kicker)}</div><h2 id="portfolio-title">${current.title}</h2></div><div><p class="portfolio-intro">${escape(current.intro)}</p><div class="portfolio-downloads"><a class="portfolio-download" href="/assets/docs/energon-brochure.pdf?v=logos4" download>${escape(current.brochure)}</a><a class="portfolio-download" href="/assets/docs/energon-presentacion.pdf?v=logos4" download>${escape(current.presentation)}</a></div></div></div><div class="portfolio-list">${current.categories.map(([number, name, description, products, categoryBrands]) => `<article class="portfolio-category"><span class="portfolio-number">${number}</span><div><h3>${escape(name)}</h3><p>${escape(description)}</p><ul class="portfolio-products">${products.map((product) => `<li>${escape(product)}</li>`).join("")}</ul><div class="portfolio-brands"><strong>${language === "es" ? "Marcas de suministro:" : language === "fr" ? "Marques de fourniture :" : language === "it" ? "Marchi di fornitura:" : "Supply brands:"}</strong> ${categoryLogos(categoryBrands)}</div></div></article>`).join("")}</div><aside class="portfolio-supply-brands"><h3>${escape(current.brandsTitle)}</h3><p>${escape(current.brandsCopy)}</p><ul class="supply-brand-list">${logoList(brands)}</ul><p class="portfolio-note">${escape(current.note)}</p><p class="brand-logo-credit">Condair: <a href="https://commons.wikimedia.org/wiki/File:Condair_Logo.svg">M.speiseder / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></aside>`;
   };
   document.addEventListener("DOMContentLoaded", () => render());
   document.addEventListener("energon:languagechange", (event) => render(event.detail.language));
